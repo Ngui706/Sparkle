@@ -106,9 +106,22 @@
     async function loadApprovedReviews() {
       const grid = document.querySelector('#review-grid');
       if (!dbClient) { grid.innerHTML = '<p class="review-empty">Reviews are temporarily unavailable.</p>'; return; }
-      const { data, error } = await dbClient.from('reviews').select('id,display_name,rating,comment,created_at').eq('status','approved').order('created_at',{ascending:false}).limit(6);
-      if (error) { grid.innerHTML = '<p class="review-empty">Customer reviews will appear here soon.</p>'; return; }
-      grid.innerHTML = data?.length ? data.map(review => { const submittedDate = review.created_at ? new Date(review.created_at).toLocaleDateString() : ''; return `<article class="review-card"><div class="review-stars" aria-label="${review.rating} out of 5 stars">${'★'.repeat(review.rating)}${'☆'.repeat(5-review.rating)}</div><blockquote>“${htmlSafe(review.comment)}”</blockquote><cite>${htmlSafe(review.display_name)}</cite>${submittedDate ? `<time class="review-date" datetime="${htmlSafe(review.created_at)}">Submitted ${htmlSafe(submittedDate)}</time>` : ''}</article>`; }).join('') : '<p class="review-empty">Be the first to share your Sparkle experience.</p>';
+      const reviews = [];
+      let offset = 0;
+      let totalCount = Infinity;
+      while (offset < totalCount) {
+        const { data, error, count } = await dbClient.from('reviews')
+          .select('id,display_name,rating,comment,created_at', { count: 'exact' })
+          .eq('status', 'approved')
+          .order('created_at', { ascending: false })
+          .range(offset, offset + 499);
+        if (error) { grid.innerHTML = '<p class="review-empty">Customer reviews will appear here soon.</p>'; return; }
+        if (!data?.length) break;
+        reviews.push(...data);
+        offset += data.length;
+        totalCount = count ?? offset;
+      }
+      grid.innerHTML = reviews.length ? reviews.map(review => { const submittedDate = review.created_at ? new Date(review.created_at).toLocaleDateString() : ''; return `<article class="review-card"><div class="review-stars" aria-label="${review.rating} out of 5 stars">${'★'.repeat(review.rating)}${'☆'.repeat(5-review.rating)}</div><blockquote>“${htmlSafe(review.comment)}”</blockquote><cite>${htmlSafe(review.display_name)}</cite>${submittedDate ? `<time class="review-date" datetime="${htmlSafe(review.created_at)}">Submitted ${htmlSafe(submittedDate)}</time>` : ''}</article>`; }).join('') : '<p class="review-empty">Be the first to share your Sparkle experience.</p>';
     }
     loadApprovedReviews();
     async function loadPromotionPopup() {
