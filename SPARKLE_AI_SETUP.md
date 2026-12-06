@@ -30,6 +30,10 @@ The customer endpoint is public so signed-out visitors can start chats. The func
 
 For local Edge Function development, copy `.env.example` to an untracked local `.env` file and replace its placeholder with the server-side API key. The Supabase CLI supplies the Supabase URL and service role key to deployed functions.
 
+## VS Code TypeScript diagnostics
+
+The Supabase Edge Function uses the Deno runtime and URL imports. Install the recommended **Deno** extension (`denoland.vscode-deno`), then reload the VS Code window. Workspace settings enable Deno only under `supabase/functions`, keeping browser files on the normal TypeScript service. The function also annotates its request and database result callbacks for clearer diagnostics.
+
 ## How the AI works
 
 - The backend calls Gemini's `generateContent` API from the Supabase Edge Function; the Gemini key is server-side only. Configure usage limits and billing in Google AI Studio.
