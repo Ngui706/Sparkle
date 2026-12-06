@@ -7,5 +7,5 @@ verify_jwt = true
 [functions.sparkle-unsubscribe]
 verify_jwt = false
 
-[functions.sparkle-ai]
+[functions.sparkle-chat]
 verify_jwt = false

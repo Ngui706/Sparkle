@@ -10,6 +10,7 @@ supabase/migrations/*
 !supabase/migrations/202611260001_customer_directory_balances.sql
 !supabase/migrations/202611280001_hostels.sql
 !supabase/migrations/202612060001_sparkle_ai.sql
+!supabase/migrations/202612070001_chat_knowledge_base.sql
 !supabase/functions/
 supabase/functions/*
 !supabase/functions/sparkle-staff-email/
@@ -18,9 +19,8 @@ supabase/functions/*
 !supabase/functions/sparkle-promotions/index.ts
 !supabase/functions/sparkle-unsubscribe/
 !supabase/functions/sparkle-unsubscribe/index.ts
-!supabase/functions/sparkle-ai/
-!supabase/functions/sparkle-ai/index.ts
-!supabase/functions/.env.example
+!supabase/functions/sparkle-chat/
+!supabase/functions/sparkle-chat/index.ts
 SETUP.md
 .kilo
 .env
