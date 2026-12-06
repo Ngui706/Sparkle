@@ -19,12 +19,14 @@ Sparkle AI adds a customer chat widget to `index.html` and an AI care desk to `s
 3. Deploy the public customer-care function. It authenticates optional customer sessions itself, and verifies guest conversations using the private random chat key stored in that browser.
 
    ```sh
-   supabase functions deploy sparkle-ai
+   supabase functions deploy sparkle-ai --no-verify-jwt
    ```
 
 4. Deploy the website with the new `sparkle-ai.css`, `sparkle-ai-widget.js`, `sparkle-ai-admin.css`, and `sparkle-ai-admin.js` files next to `index.html` and `staff.html`.
 
 5. Sign in to the staff portal and open **Sparkle AI** in the staff navigation. Review the initial knowledge items, add accurate business FAQs, and confirm that a test chat appears in the inbox before inviting customers to use it.
+
+The customer endpoint is public so signed-out visitors can start chats. The function validates its own chat session key and applies per-session rate limiting. Keep `verify_jwt = false` in `supabase/config.toml`; deploy with `--no-verify-jwt` so the Supabase gateway allows browser `OPTIONS` preflight requests to reach the function's CORS handler.
 
 For local Edge Function development, copy `.env.example` to an untracked local `.env` file and replace its placeholder with the server-side API key. The Supabase CLI supplies the Supabase URL and service role key to deployed functions.
 
