@@ -4,7 +4,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-api-version, x-retry-count, traceparent, tracestate, baggage',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Access-Control-Max-Age': '86400',
   'Vary': 'Origin',
 };
@@ -24,6 +24,7 @@ declare const Deno: {
 
 Deno.serve(async (request: Request) => {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders });
+  if (request.method === 'GET') return json({ ok: true, message: 'Sparkle AI is deployed. Send a POST request from the website chat.' });
   if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
   const contentLength = Number(request.headers.get('content-length') || 0);
   if (contentLength > 16000) return json({ error: 'The request is too large.' }, 413);
