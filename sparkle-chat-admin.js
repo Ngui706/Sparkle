@@ -34,7 +34,7 @@
       $('#chat-total-conversations').textContent = data?.length || 0;
       $('#chat-needs-staff').textContent = (data || []).filter(item => item.status === 'human_requested' || item.status === 'staff_replied').length;
       $('#chat-no-conversations').classList.toggle('hidden', Boolean(data?.length));
-      $('#chat-conversations').innerHTML = (data || []).map(item => { const latestMessage = latest.get(item.id); return `<tr><td>${escapeHtml(date(item.updated_at || item.created_at))}</td><td>${escapeHtml(label(item.status))}</td><td>${escapeHtml(latestMessage?.content || 'No messages yet')}</td><td><button type="button" data-chat-action="open-thread" data-id="${escapeHtml(item.id)}">Open</button></td></tr>`; }).join('');
+      $('#chat-conversations').innerHTML = (data || []).map(item => { const latestMessage = latest.get(item.id); return `<tr><td>${escapeHtml(date(item.updated_at || item.created_at))}</td><td>${escapeHtml(label(item.status))}</td><td>${escapeHtml(latestMessage?.content || 'No messages yet')}</td><td><button type="button" data-chat-action="open-thread" data-id="${escapeHtml(item.id)}">Open</button> <button class="danger" type="button" data-chat-action="delete-conversation" data-id="${escapeHtml(item.id)}" aria-label="Delete conversation">Delete</button></td></tr>`; }).join('');
       if (selectedConversation && data?.some(item => item.id === selectedConversation)) await loadThread();
     }
     async function loadThread() {
@@ -59,6 +59,23 @@
       const action = button.dataset.chatAction;
       if (action === 'refresh') return refresh();
       if (action === 'open-thread') { selectedConversation = button.dataset.id; return loadThread(); }
+      if (action === 'delete-conversation') {
+        if (!confirm('Delete this conversation, its messages, and any pickup request linked to it? This cannot be undone.')) return;
+        const conversationToDelete = button.dataset.id;
+        const { error } = await db.from('chat_conversations').delete().eq('id', conversationToDelete);
+        if (error) return alert(error.message);
+        if (selectedConversation === conversationToDelete) {
+          selectedConversation = '';
+          $('#chat-thread-title').textContent = 'Select a conversation';
+          $('#chat-thread-messages').innerHTML = '<p class="muted">Conversation history will appear here.</p>';
+          $('#chat-reply-form').reset();
+          $('#chat-reply-form textarea').disabled = true;
+          $('#chat-reply-form button').disabled = true;
+          section.querySelector('[data-chat-action="takeover"]').disabled = true;
+          section.querySelector('[data-chat-action="close"]').disabled = true;
+        }
+        return refresh();
+      }
       if (action === 'takeover') { if (!selectedConversation) return; const { error } = await db.from('chat_conversations').update({ status: 'human_requested', updated_at: new Date().toISOString() }).eq('id', selectedConversation); if (error) return alert(error.message); return refresh(); }
       if (action === 'close') { if (!selectedConversation) return; const { error } = await db.from('chat_conversations').update({ status: 'closed', updated_at: new Date().toISOString() }).eq('id', selectedConversation); if (error) return alert(error.message); return refresh(); }
       if (action === 'approve-request' || action === 'reject-request') {
