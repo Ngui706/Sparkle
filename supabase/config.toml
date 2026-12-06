@@ -6,3 +6,6 @@ verify_jwt = true
 
 [functions.sparkle-unsubscribe]
 verify_jwt = false
+
+[functions.sparkle-ai]
+verify_jwt = false

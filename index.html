@@ -94,6 +94,7 @@
     window.SPARKLE_CONFIG = { url: 'https://ddvzobvioyulvchokvwo.supabase.co', anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRkdnpvYnZpb3l1bHZjaG9rdndvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5NDU4MTAsImV4cCI6MjEwNDUyMTgxMH0.gDGdXSmN8NKJ3Rx0MAuAEFizhtlUtGXn4kK0glesxNU' };
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="sparkle-ai.css">
   <script>
     const menu = document.querySelector('.menu'), navlinks = document.querySelector('.navlinks');
     menu.addEventListener('click', () => { const open = navlinks.classList.toggle('open'); menu.setAttribute('aria-expanded', open); });
@@ -102,6 +103,7 @@
     const config = window.SPARKLE_CONFIG || {};
     const isUuid = value => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(value || ''));
     const dbClient = window.supabase && config.url && config.anonKey ? window.supabase.createClient(config.url, config.anonKey) : null;
+    window.sparkleSupabaseClient = dbClient;
     const htmlSafe = value => String(value ?? '').replace(/[&<>\"]/g, character => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '\"':'&quot;' }[character]));
     async function loadApprovedReviews() {
       const grid = document.querySelector('#review-grid');
@@ -486,6 +488,7 @@
       { target: '#reviews .review-grid', title: 'Customer reviews', text: 'Read approved reviews from customers, or share your own experience.' },
       { target: '#booking .auth-card', title: 'Create an account and book', text: 'Sign up or log in, choose a service, and send a pickup request with your preferred date and location.' },
       { target: '#faq .faq-list', title: 'FAQs', text: 'Find answers about service areas, turnaround times, payment and special laundry care.' },
+      { target: '.sparkle-ai-launcher', title: 'Sparkle AI customer care', text: 'Open the 24/7 chat to ask questions, start a pending pickup request, check linked order progress, or ask for staff help.' },
       { target: '#contact', title: 'Contact Sparkle', text: 'Reach the team by phone, email or WhatsApp for a quote or help with your order.' }
     ].filter(step => !step.optional || document.querySelector(step.target)?.classList.contains('has-ads'));
     current = 0;
@@ -502,5 +505,6 @@
   window.addEventListener('resize', () => { if (!panel.hidden) positionTourPanel(); });
 })();
 </script>
+<script src="sparkle-ai-widget.js"></script>
 </body>
 </html>
