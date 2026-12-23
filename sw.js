@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sparkle-laundry-v4';
+const CACHE_NAME = 'sparkle-laundry-v5';
 const APP_SHELL = ['./', './index.html', './staff.html', './review.html', './manifest.webmanifest', './sparkle-chat.css', './sparkle-chat-widget.js', './sparkle-chat-admin.css', './sparkle-chat-admin.js', './icons/icon-192.svg', './icons/icon-512.svg'];
 
 self.addEventListener('install', event => {
